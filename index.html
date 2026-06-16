@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kumusta! 따갈로그 — 한국인을 위한 필리핀어 첫걸음</title>
+<style>
+  :root{
+    --bg:#FBF6EC;          /* warm sunlit off-white */
+    --ink:#1B2540;         /* deep indigo */
+    --ink-soft:#4A5573;
+    --gold:#F4B017;        /* Philippine sun gold */
+    --gold-deep:#D99400;
+    --coral:#E5484D;       /* flag red */
+    --blue:#1F4FB6;        /* flag blue */
+    --card:#FFFFFF;
+    --line:#ECE2CE;
+    --shadow:0 6px 22px rgba(27,37,64,.08);
+    --shadow-lg:0 14px 40px rgba(27,37,64,.14);
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Pretendard','Pretendard Variable',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.55;
+    -webkit-font-smoothing:antialiased;padding-bottom:48px;
+  }
+  .latin{font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif}
+
+  /* ---------- Header ---------- */
+  header{
+    position:relative;overflow:hidden;
+    background:linear-gradient(135deg,#1B2540 0%,#27345c 60%,#1F4FB6 100%);
+    color:#fff;padding:30px 20px 26px;text-align:center;
+  }
+  .sun{
+    position:absolute;width:240px;height:240px;top:-90px;right:-70px;opacity:.16;
+    animation:spin 60s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.sun{animation:none}}
+  header h1{font-size:clamp(26px,6vw,38px);font-weight:800;letter-spacing:-.5px;position:relative}
+  header h1 .hl{color:var(--gold)}
+  header p{margin-top:8px;color:#cdd6ee;font-size:14px;position:relative}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+
+  /* ---------- Search ---------- */
+  .searchbar{
+    max-width:760px;margin:-22px auto 0;padding:0 16px;position:relative;z-index:5;
+  }
+  .searchbar input{
+    width:100%;padding:14px 18px 14px 46px;border:1px solid var(--line);
+    border-radius:14px;background:var(--card);box-shadow:var(--shadow);
+    font-size:15px;color:var(--ink);font-family:inherit;
+  }
+  .searchbar input:focus{outline:3px solid rgba(31,79,182,.25);border-color:var(--blue)}
+  .searchbar svg{position:absolute;left:30px;top:14px;width:20px;height:20px;stroke:var(--ink-soft)}
+
+  /* ---------- Tabs ---------- */
+  nav.tabs{
+    max-width:760px;margin:18px auto 6px;padding:0 16px;
+    display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;
+  }
+  nav.tabs::-webkit-scrollbar{display:none}
+  .tab{
+    flex:0 0 auto;border:none;background:transparent;cursor:pointer;
+    padding:9px 15px;border-radius:11px;font-size:14px;font-weight:700;
+    color:var(--ink-soft);font-family:inherit;white-space:nowrap;transition:.15s;
+  }
+  .tab:hover{background:#f2ead9}
+  .tab.active{background:var(--ink);color:#fff}
+
+  /* ---------- Category chips ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+  .chip{
+    border:1px solid var(--line);background:var(--card);cursor:pointer;
+    padding:8px 13px;border-radius:30px;font-size:13.5px;font-weight:600;
+    color:var(--ink-soft);font-family:inherit;transition:.15s;display:flex;align-items:center;gap:6px;
+  }
+  .chip:hover{border-color:var(--gold-deep)}
+  .chip.active{background:var(--gold);border-color:var(--gold);color:#3a2a00}
+
+  /* ---------- Phrase cards ---------- */
+  .cat-head{display:flex;align-items:baseline;gap:10px;margin:22px 0 4px}
+  .cat-head h2{font-size:20px;font-weight:800}
+  .cat-head .count{font-size:13px;color:var(--ink-soft)}
+  .grid{display:grid;gap:12px;margin-top:12px}
+  @media(min-width:620px){.grid{grid-template-columns:1fr 1fr}}
+  .pcard{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px 16px 14px;box-shadow:var(--shadow);position:relative;transition:.18s;
+  }
+  .pcard:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+  .tl{font-size:21px;font-weight:800;letter-spacing:-.2px;padding-right:36px}
+  .pron{color:var(--blue);font-weight:700;font-size:15px;margin-top:3px}
+  .ko{color:var(--ink);font-size:15px;margin-top:6px}
+  .note{color:var(--ink-soft);font-size:12.5px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);line-height:1.5}
+  .actions{display:flex;gap:8px;margin-top:12px}
+  .btn{
+    border:none;cursor:pointer;font-family:inherit;font-weight:700;font-size:13px;
+    padding:8px 12px;border-radius:10px;display:inline-flex;align-items:center;gap:6px;transition:.15s;
+  }
+  .btn-listen{background:#eef3ff;color:var(--blue)}
+  .btn-listen:hover{background:#dfe8ff}
+  .star{
+    position:absolute;top:14px;right:14px;border:none;background:transparent;cursor:pointer;
+    font-size:20px;line-height:1;color:#d9d2c0;transition:.15s;padding:2px;
+  }
+  .star.on{color:var(--gold)}
+  .star:hover{transform:scale(1.18)}
+
+  /* ---------- Flashcard ---------- */
+  .fc-stage{max-width:460px;margin:26px auto 0;text-align:center}
+  .fc-cat-sel{margin-bottom:16px}
+  .flip{perspective:1400px;cursor:pointer;height:280px}
+  .flip-inner{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+  .flip.flipped .flip-inner{transform:rotateY(180deg)}
+  .face{
+    position:absolute;inset:0;backface-visibility:hidden;border-radius:24px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:24px;box-shadow:var(--shadow-lg);
+  }
+  .face-front{background:linear-gradient(150deg,#fff,#fff7e6);border:1px solid var(--line)}
+  .face-back{background:linear-gradient(150deg,var(--ink),#27345c);color:#fff;transform:rotateY(180deg)}
+  .face .big{font-size:30px;font-weight:800;letter-spacing:-.3px}
+  .face-front .pron{font-size:17px;margin-top:8px}
+  .face-back .pron{color:var(--gold)}
+  .face .hint{position:absolute;bottom:16px;font-size:12px;opacity:.6}
+  .face-back .ko{color:#fff;font-size:20px;font-weight:700}
+  .fc-nav{display:flex;gap:10px;justify-content:center;margin-top:18px;align-items:center}
+  .fc-nav button{
+    border:1px solid var(--line);background:var(--card);cursor:pointer;font-family:inherit;
+    font-weight:700;padding:11px 18px;border-radius:12px;color:var(--ink);font-size:14px;transition:.15s;
+  }
+  .fc-nav button:hover{background:#f2ead9}
+  .fc-progress{font-size:14px;color:var(--ink-soft);min-width:64px;font-weight:700}
+  .fc-listen{background:var(--gold)!important;border-color:var(--gold)!important;color:#3a2a00!important}
+
+  /* ---------- Quiz ---------- */
+  .quiz{max-width:520px;margin:26px auto 0}
+  .quiz-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-weight:700;color:var(--ink-soft);font-size:14px}
+  .qbar{height:8px;background:var(--line);border-radius:20px;overflow:hidden;margin-bottom:20px}
+  .qbar i{display:block;height:100%;background:var(--gold);width:0;transition:.3s}
+  .qcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px 20px;box-shadow:var(--shadow);text-align:center}
+  .qcard .qlabel{font-size:13px;color:var(--ink-soft);font-weight:700}
+  .qcard .qword{font-size:30px;font-weight:800;margin:10px 0 4px}
+  .qcard .qpron{color:var(--blue);font-weight:700;margin-bottom:18px}
+  .opts{display:grid;gap:10px;margin-top:6px}
+  .opt{
+    border:1.5px solid var(--line);background:#fff;cursor:pointer;font-family:inherit;
+    padding:14px;border-radius:13px;font-size:15.5px;font-weight:600;color:var(--ink);transition:.15s;text-align:center;
+  }
+  .opt:hover{border-color:var(--blue)}
+  .opt.correct{background:#e7f7ec;border-color:#2faa5e;color:#1c7a40}
+  .opt.wrong{background:#fdeaea;border-color:var(--coral);color:#b3252a}
+  .opt:disabled{cursor:default}
+  .quiz-result{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:30px 20px;box-shadow:var(--shadow)}
+  .quiz-result .score{font-size:46px;font-weight:800;color:var(--gold-deep)}
+
+  /* ---------- Empty / tips ---------- */
+  .empty{text-align:center;color:var(--ink-soft);padding:50px 20px;font-size:15px}
+  .tips{
+    background:#fff8e8;border:1px solid #f3e3b8;border-radius:14px;
+    padding:14px 16px;margin:16px 0;font-size:13.5px;color:#6b5410;line-height:1.65;
+  }
+  .tips b{color:var(--gold-deep)}
+  .voicebar{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin:16px 0 4px;box-shadow:var(--shadow)}
+  .vb-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .vb-row:last-of-type{margin-bottom:0}
+  .vb-label{font-size:13px;font-weight:800;color:var(--ink);min-width:64px}
+  #voiceSel{flex:1;min-width:170px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-family:inherit;font-size:13px;color:var(--ink)}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{border:none;background:#fff;cursor:pointer;font-family:inherit;font-weight:700;font-size:13px;padding:8px 12px;color:var(--ink-soft);border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:none}
+  .seg button.on{background:var(--gold);color:#3a2a00}
+  .vb-test{border:none;background:var(--blue);color:#fff;cursor:pointer;font-family:inherit;font-weight:700;font-size:13px;padding:9px 14px;border-radius:10px}
+  .vb-test:hover{filter:brightness(1.08)}
+  .vb-hint{font-size:12px;color:var(--ink-soft);line-height:1.5;margin-top:4px}
+  .primary-btn{
+    background:var(--coral);color:#fff;border:none;cursor:pointer;font-family:inherit;
+    font-weight:800;font-size:15px;padding:13px 26px;border-radius:13px;margin-top:18px;transition:.15s;
+  }
+  .primary-btn:hover{filter:brightness(1.06)}
+  .hide{display:none!important}
+  #toast{
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;padding:13px 18px;border-radius:12px;
+    font-size:13.5px;font-weight:600;max-width:90%;width:max-content;
+    box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:.25s;
+    z-index:60;text-align:center;line-height:1.5;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{text-align:center;color:var(--ink-soft);font-size:12px;margin-top:36px;padding:0 16px;line-height:1.7}
+</style>
+</head>
+<body>
+
+<header>
+  <svg class="sun" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="16" fill="#F4B017"/>
+    <g fill="#F4B017">
+      <!-- 8 rays of the Philippine sun -->
+      <path d="M50 4 L54 26 L46 26 Z"/><path d="M96 50 L74 54 L74 46 Z"/>
+      <path d="M50 96 L46 74 L54 74 Z"/><path d="M4 50 L26 46 L26 54 Z"/>
+      <path d="M82 18 L66 32 L60 26 Z"/><path d="M82 82 L60 74 L66 68 Z"/>
+      <path d="M18 82 L34 68 L40 74 Z"/><path d="M18 18 L40 26 L34 32 Z"/>
+    </g>
+  </svg>
+  <h1><span class="hl">Kumusta!</span> 따갈로그</h1>
+  <p>한국인을 위한 필리핀어(Tagalog) 첫걸음 · 발음 · 회화 · 신앙 표현</p>
+</header>
+
+<div class="searchbar">
+  <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+  <input id="search" type="text" placeholder="한국어·따갈로그·발음으로 검색  (예: 감사, salamat, 살라맛)">
+</div>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="learn">📚 학습</button>
+  <button class="tab" data-tab="flash">🃏 플래시카드</button>
+  <button class="tab" data-tab="quiz">✏️ 퀴즈</button>
+  <button class="tab" data-tab="fav">⭐ 즐겨찾기</button>
+</nav>
+
+<main class="wrap">
+
+  <!-- LEARN -->
+  <section id="learn">
+    <div class="tips">
+      <b>발음 팁 3가지</b><br>
+      ① 따갈로그는 <b>적힌 대로 읽으면</b> 대부분 맞습니다. ② <b>ng</b>는 받침 'ㅇ(응)' 소리예요.
+      ③ 문장 끝/중간에 <b>po(포)</b>를 붙이면 존댓말이 됩니다. (예: Salamat → Salamat <b>po</b>)
+    </div>
+    <div class="voicebar">
+      <div class="vb-row">
+        <span class="vb-label">🎙️ 발음 음성</span>
+        <select id="voiceSel" aria-label="음성 선택"></select>
+      </div>
+      <div class="vb-row">
+        <span class="vb-label">속도</span>
+        <div class="seg" id="voiceRate">
+          <button data-rate="0.7">천천히</button>
+          <button data-rate="0.95">보통</button>
+          <button data-rate="1.1">빠르게</button>
+        </div>
+        <button id="voiceTest" class="vb-test">🔊 음성 테스트</button>
+      </div>
+      <div class="vb-hint" id="voiceHint"></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div id="learn-list"></div>
+  </section>
+
+  <!-- FLASHCARD -->
+  <section id="flash" class="hide">
+    <div class="fc-stage">
+      <select id="fc-cat" class="chip fc-cat-sel" style="font-size:14px;padding:10px 14px"></select>
+      <div class="flip" id="flip">
+        <div class="flip-inner">
+          <div class="face face-front">
+            <div class="big latin" id="fc-tl"></div>
+            <div class="pron" id="fc-pron"></div>
+            <div class="hint">카드를 눌러 뜻 보기</div>
+          </div>
+          <div class="face face-back">
+            <div class="ko" id="fc-ko"></div>
+            <div class="pron" id="fc-pron2"></div>
+            <div class="hint">카드를 눌러 앞면 보기</div>
+          </div>
+        </div>
+      </div>
+      <div class="fc-nav">
+        <button id="fc-prev">← 이전</button>
+        <button class="fc-listen" id="fc-listen">🔊 듣기</button>
+        <span class="fc-progress" id="fc-prog"></span>
+        <button id="fc-next">다음 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="hide">
+    <div class="quiz">
+      <div id="quiz-play">
+        <div class="quiz-top"><span id="q-count"></span><span id="q-score"></span></div>
+        <div class="qbar"><i id="q-bar"></i></div>
+        <div class="qcard">
+          <div class="qlabel">이 따갈로그의 뜻은?</div>
+          <div class="qword latin" id="q-word"></div>
+          <div class="qpron" id="q-pron"></div>
+          <div class="opts" id="q-opts"></div>
+        </div>
+      </div>
+      <div id="quiz-end" class="hide">
+        <div class="quiz-result">
+          <div>퀴즈 완료! 🎉</div>
+          <div class="score" id="q-final"></div>
+          <div id="q-msg" style="color:var(--ink-soft)"></div>
+          <button class="primary-btn" id="q-restart">다시 풀기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAVORITES -->
+  <section id="fav" class="hide">
+    <div class="cat-head"><h2>⭐ 즐겨찾기</h2><span class="count" id="fav-count"></span></div>
+    <div id="fav-list"></div>
+  </section>
+
+</main>
+
+<footer>
+  Kumusta! 따갈로그 · 한국인을 위한 필리핀어 학습 앱<br>
+  진도와 즐겨찾기는 이 브라우저에 자동 저장됩니다. · 음성 듣기는 필리핀어 음성이 설치된 기기에서 가장 자연스럽습니다.
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============== DATA ============== */
+const DATA = [
+  {id:'greet', icon:'👋', name:'기본 인사', items:[
+    {tl:'Kumusta?', pron:'쿠무스타?', ko:'안녕하세요? / 잘 지내세요?', note:'가장 기본 인사. Kamusta? 로도 씁니다.'},
+    {tl:'Kumusta ka?', pron:'쿠무스타 카?', ko:'(너) 잘 지내?', note:'ka = 너. 존대는 "Kumusta po kayo?"'},
+    {tl:'Mabuti naman', pron:'마부티 나만', ko:'잘 지내요 / 좋아요', note:'안부 질문의 기본 대답.'},
+    {tl:'Ayos lang', pron:'아요스 랑', ko:'괜찮아요 / 그냥 그래요'},
+    {tl:'Magandang umaga', pron:'마간당 우마가', ko:'좋은 아침이에요'},
+    {tl:'Magandang hapon', pron:'마간당 하폰', ko:'좋은 오후예요'},
+    {tl:'Magandang gabi', pron:'마간당 가비', ko:'좋은 저녁/밤이에요'},
+    {tl:'Salamat', pron:'살라맛', ko:'감사합니다', note:'정중히는 "Salamat po(살라맛 포)".'},
+    {tl:'Maraming salamat', pron:'마라밍 살라맛', ko:'정말 감사합니다'},
+    {tl:'Walang anuman', pron:'왈랑 아누만', ko:'천만에요'},
+    {tl:'Paalam', pron:'파알람', ko:'안녕히 가세요 (작별)'},
+    {tl:'Ingat ka', pron:'잉앗 카', ko:'조심히 가요 / 건강해요'},
+  ]},
+  {id:'intro', icon:'🙋', name:'자기소개', items:[
+    {tl:'Ako si Clark', pron:'아코 시 클락', ko:'저는 Clark입니다', note:'Ako si + 이름.'},
+    {tl:'Anong pangalan mo?', pron:'아농 팡알란 모?', ko:'이름이 뭐예요?'},
+    {tl:'Ang pangalan ko ay...', pron:'앙 팡알란 코 아이...', ko:'제 이름은 ...입니다'},
+    {tl:'Taga-Korea ako', pron:'타가 코레아 아코', ko:'저는 한국에서 왔어요'},
+    {tl:'Koreano ako', pron:'코레아노 아코', ko:'저는 한국인이에요'},
+    {tl:'Masaya akong makilala ka', pron:'마사야 아콩 마킬랄라 카', ko:'만나서 반가워요'},
+    {tl:'Pastor ako', pron:'파스토르 아코', ko:'저는 목사입니다'},
+    {tl:'Bisita ako dito', pron:'비시타 아코 디토', ko:'저는 여기 방문객이에요'},
+    {tl:'Marunong ka ba mag-Ingles?', pron:'마루농 카 바 막잉글레스?', ko:'영어 할 줄 아세요?'},
+    {tl:'Konti lang', pron:'콘티 랑', ko:'조금만요'},
+  ]},
+  {id:'num', icon:'🔢', name:'숫자', items:[
+    {tl:'Isa', pron:'이사', ko:'1'},
+    {tl:'Dalawa', pron:'달라와', ko:'2'},
+    {tl:'Tatlo', pron:'타틀로', ko:'3'},
+    {tl:'Apat', pron:'아팟', ko:'4'},
+    {tl:'Lima', pron:'리마', ko:'5'},
+    {tl:'Anim', pron:'아님', ko:'6'},
+    {tl:'Pito', pron:'피토', ko:'7'},
+    {tl:'Walo', pron:'왈로', ko:'8'},
+    {tl:'Siyam', pron:'시얌', ko:'9'},
+    {tl:'Sampu', pron:'삼푸', ko:'10'},
+    {tl:'Dalawampu', pron:'달라왐푸', ko:'20'},
+    {tl:'Isang daan', pron:'이상 다안', ko:'100', note:'시장·돈 셀 때는 스페인식(singko, diyes, beinte…)도 많이 씁니다.'},
+  ]},
+  {id:'daily', icon:'💬', name:'일상 회화', items:[
+    {tl:'Oo / Hindi', pron:'오오 / 힌디', ko:'네 / 아니요', note:'존대: Opo(오포) / Hindi po(힌디 포).'},
+    {tl:'Sige', pron:'시게', ko:'그래요 / 알겠어요 / OK'},
+    {tl:'Siguro', pron:'시구로', ko:'아마도'},
+    {tl:'Hindi ko alam', pron:'힌디 코 알람', ko:'모르겠어요'},
+    {tl:'Hindi ko maintindihan', pron:'힌디 코 마인틴디한', ko:'이해를 못 하겠어요'},
+    {tl:'Pakiulit', pron:'파키울릿', ko:'다시 말해 주세요'},
+    {tl:'Sandali lang', pron:'산달리 랑', ko:'잠깐만요'},
+    {tl:'Tara na', pron:'타라 나', ko:'가요 / 갑시다'},
+    {tl:'Pasensya na', pron:'파센샤 나', ko:'미안해요 / 양해해 주세요'},
+    {tl:'Mag-ingat ka', pron:'막잉앗 카', ko:'조심하세요'},
+    {tl:'Mahal kita', pron:'마할 키타', ko:'사랑해요'},
+    {tl:'Pwede ba?', pron:'푸웨데 바?', ko:'해도 돼요? / 가능해요?'},
+  ]},
+  {id:'food', icon:'🍚', name:'식당·음식', items:[
+    {tl:'Gutom na ako', pron:'구톰 나 아코', ko:'배고파요'},
+    {tl:'Masarap!', pron:'마사랍!', ko:'맛있어요!'},
+    {tl:'Tubig', pron:'투빅', ko:'물'},
+    {tl:'Kanin', pron:'카닌', ko:'밥'},
+    {tl:'Pagkain', pron:'팍카인', ko:'음식'},
+    {tl:'Gusto ko ng...', pron:'구스토 코 낭...', ko:'...을(를) 주세요 / 원해요'},
+    {tl:'Hindi maanghang', pron:'힌디 마앙항', ko:'안 맵게 (해주세요)'},
+    {tl:'Busog na ako', pron:'부속 나 아코', ko:'배불러요'},
+    {tl:'Pakihingi ng menu', pron:'파키힝이 낭 메뉴', ko:'메뉴 좀 주세요'},
+    {tl:'Bill / Kuwenta', pron:'빌 / 쿠웬타', ko:'계산서'},
+  ]},
+  {id:'shop', icon:'🛒', name:'쇼핑·돈', items:[
+    {tl:'Magkano ito?', pron:'막카노 이토?', ko:'이거 얼마예요?'},
+    {tl:'Mahal naman', pron:'마할 나만', ko:'비싸네요'},
+    {tl:'Pwedeng tawad?', pron:'푸웨뎅 타왓?', ko:'깎아 주실 수 있어요?'},
+    {tl:'Bibilhin ko ito', pron:'비빌힌 코 이토', ko:'이거 살게요'},
+    {tl:'Pera', pron:'페라', ko:'돈'},
+    {tl:'Sukli', pron:'수클리', ko:'거스름돈'},
+    {tl:'Meron ba kayong...?', pron:'메론 바 카용...?', ko:'...있어요? (재고)'},
+    {tl:'Wala na', pron:'왈라 나', ko:'없어요 / 다 떨어졌어요'},
+    {tl:'Ito lang', pron:'이토 랑', ko:'이것만요'},
+  ]},
+  {id:'go', icon:'🧭', name:'길찾기·교통', items:[
+    {tl:'Nasaan ang banyo?', pron:'나사안 앙 반요?', ko:'화장실이 어디예요?'},
+    {tl:'Saan ang...?', pron:'사안 앙...?', ko:'...이 어디예요?'},
+    {tl:'Paano pumunta sa...?', pron:'파아노 푸문타 사...?', ko:'...에 어떻게 가요?'},
+    {tl:'Malayo ba?', pron:'말라요 바?', ko:'멀어요?'},
+    {tl:'Malapit lang', pron:'말라핏 랑', ko:'가까워요'},
+    {tl:'Dito lang', pron:'디토 랑', ko:'여기서 (내릴게요)', note:'지프니에서 "Para po(파라 포)!" = 세워주세요.'},
+    {tl:'Kaliwa / Kanan', pron:'칼리와 / 카난', ko:'왼쪽 / 오른쪽'},
+    {tl:'Diretso', pron:'디렛소', ko:'직진'},
+    {tl:'Naliligaw ako', pron:'날릴리가우 아코', ko:'길을 잃었어요'},
+  ]},
+  {id:'time', icon:'⏰', name:'시간·날짜', items:[
+    {tl:'Anong oras na?', pron:'아농 오라스 나?', ko:'지금 몇 시예요?'},
+    {tl:'Ngayon', pron:'응아욘', ko:'지금 / 오늘'},
+    {tl:'Kahapon', pron:'카하폰', ko:'어제'},
+    {tl:'Bukas', pron:'부카스', ko:'내일'},
+    {tl:'Mamaya', pron:'마마야', ko:'이따가'},
+    {tl:'Umaga / Hapon / Gabi', pron:'우마가 / 하폰 / 가비', ko:'아침 / 오후 / 밤'},
+    {tl:'Lunes ... Linggo', pron:'루네스 ... 링고', ko:'월요일 ... 일요일', note:'Linggo는 "일요일"이자 "주(week)"라는 뜻도 됩니다.'},
+    {tl:'Araw / Buwan / Taon', pron:'아라우 / 부완 / 타온', ko:'날 / 월 / 년'},
+  ]},
+  {id:'feel', icon:'😊', name:'감정·상태', items:[
+    {tl:'Masaya ako', pron:'마사야 아코', ko:'저는 행복해요 / 기뻐요'},
+    {tl:'Malungkot', pron:'말룽콧', ko:'슬퍼요'},
+    {tl:'Pagod ako', pron:'파곳 아코', ko:'피곤해요'},
+    {tl:'Okay lang ako', pron:'오케이 랑 아코', ko:'저는 괜찮아요'},
+    {tl:'Natutuwa ako', pron:'나투투와 아코', ko:'기뻐요 / 즐거워요'},
+    {tl:'Takot ako', pron:'타콧 아코', ko:'무서워요'},
+    {tl:'May sakit ako', pron:'마이 사킷 아코', ko:'아파요 / 몸이 안 좋아요'},
+    {tl:'Gusto ko / Ayaw ko', pron:'구스토 코 / 아야우 코', ko:'좋아요 / 싫어요'},
+  ]},
+  {id:'faith', icon:'🙏', name:'교회·신앙', items:[
+    {tl:'Diyos', pron:'디요스', ko:'하나님'},
+    {tl:'Panginoon', pron:'팡이노온', ko:'주님'},
+    {tl:'Pananampalataya', pron:'파나남팔라타야', ko:'믿음'},
+    {tl:'Panalangin', pron:'파날랑인', ko:'기도', note:'Dasal(다살)도 "기도"로 자주 씁니다.'},
+    {tl:'Simbahan', pron:'심바한', ko:'교회'},
+    {tl:'Biblia', pron:'비블리아', ko:'성경'},
+    {tl:'Pagsamba', pron:'팍삼바', ko:'예배'},
+    {tl:'Kapatid', pron:'카파팃', ko:'형제 / 자매', note:'교회에서 성도를 부르는 호칭으로 흔히 씁니다.'},
+    {tl:'Purihin ang Panginoon', pron:'푸리힌 앙 팡이노온', ko:'주를 찬양하라'},
+    {tl:'Pagpalain ka ng Diyos', pron:'팍팔라인 카 낭 디요스', ko:'하나님이 축복하시길 (God bless you)'},
+    {tl:'Mahal ka ng Diyos', pron:'마할 카 낭 디요스', ko:'하나님이 당신을 사랑하십니다'},
+    {tl:'Salamat sa Diyos', pron:'살라맛 사 디요스', ko:'하나님께 감사드립니다'},
+  ]},
+  {id:'help', icon:'🚨', name:'긴급·도움', items:[
+    {tl:'Tulong!', pron:'툴롱!', ko:'도와주세요!'},
+    {tl:'Tulungan mo ako', pron:'툴룽안 모 아코', ko:'저 좀 도와주세요'},
+    {tl:'Tumawag ng pulis', pron:'투마왁 낭 풀리스', ko:'경찰을 불러주세요'},
+    {tl:'Ospital', pron:'오스피탈', ko:'병원'},
+    {tl:'Doktor', pron:'독토르', ko:'의사'},
+    {tl:'May emergency', pron:'마이 에머전시', ko:'응급상황이에요'},
+    {tl:'Nawala ang...', pron:'나왈라 앙...', ko:'...을(를) 잃어버렸어요'},
+    {tl:'Tawagan ang embahada', pron:'타와간 앙 엠바하다', ko:'대사관에 연락해 주세요'},
+  ]},
+];
+
+/* flatten with stable keys */
+let FLAT = [];
+DATA.forEach((c,ci)=>c.items.forEach((it,ii)=>FLAT.push({...it, cat:c.name, catId:c.id, key:c.id+'-'+ii})));
+
+/* ============== STATE (persisted) ============== */
+const LS = {
+  get(k,d){ try{return JSON.parse(localStorage.getItem(k))??d}catch{return d} },
+  set(k,v){ try{localStorage.setItem(k,JSON.stringify(v))}catch{} }
+};
+let favs = new Set(LS.get('tg_favs',[]));
+function saveFavs(){ LS.set('tg_favs',[...favs]); }
+function isFav(k){ return favs.has(k); }
+function toggleFav(k){ favs.has(k)?favs.delete(k):favs.add(k); saveFavs(); renderLearn(); renderFav(); }
+
+/* ============== TTS (native-tuned) ============== */
+const synth = window.speechSynthesis || null;
+let voices = [];
+let selVoiceURI = LS.get('tg_voice','');     // user-chosen voice (persisted)
+let rate = LS.get('tg_rate', 0.95);          // default closer to natural speech
+
+function toast(msg, ms){
+  const t=document.getElementById('toast'); if(!t) return;
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'), ms||4800);
+}
+
+/* Quality + language ranking.
+   Tagalog orthography ≈ Spanish phonetics, so a Spanish voice reads it FAR
+   more naturally than an English one when no Filipino voice is installed. */
+function voiceScore(v){
+  const lang=(v.lang||'').toLowerCase();
+  const s=((v.name||'')+' '+lang).toLowerCase();
+  let sc=0;
+  const isFil=/^(fil|tl)/.test(lang)||/tagalog|filipino|philippin/.test(s);
+  const isEs=/^es/.test(lang);
+  const isEn=/^en/.test(lang);
+  if(isFil) sc+=1000; else if(isEs) sc+=500; else if(isEn) sc+=120;
+  if(/google/.test(s)) sc+=320;                        // Google network voices (very natural)
+  if(/natural|neural|online/.test(s)) sc+=300;         // MS Azure "Online (Natural)"
+  if(/premium|enhanced|siri/.test(s)) sc+=220;         // Apple enhanced / Siri
+  if(v.localService===false) sc+=120;                  // remote voices usually higher quality
+  if(/espeak|compact|pico|robosoft/.test(s)) sc-=600;  // low-quality formant (robotic) voices
+  return sc;
+}
+function rankedVoices(){ return (synth?synth.getVoices():[]).slice().sort((a,b)=>voiceScore(b)-voiceScore(a)); }
+function bestVoice(){ const r=rankedVoices(); return r.length?r[0]:null; }
+function currentVoice(){
+  const all=synth?synth.getVoices():[];
+  const v = selVoiceURI ? all.find(x=>x.voiceURI===selVoiceURI) : null;
+  return v || bestVoice();
+}
+function isNatural(v){ return v && /google|natural|neural|online|premium|enhanced|siri/i.test((v.name||'')+' '+(v.lang||'')); }
+
+function voiceHint(v){
+  if(!v) return '사용 가능한 음성이 없습니다. 시스템에 음성을 설치해 주세요.';
+  const lang=(v.lang||'').toLowerCase();
+  if(/^(fil|tl)/.test(lang)) return isNatural(v)
+    ? '✅ 필리핀어 자연(신경망) 음성 사용 중 — 현지 발음에 가장 가깝습니다.'
+    : '필리핀어 음성 사용 중. 목록에 ⭐ 표시(Natural·Online·Google) 음성이 있으면 그쪽이 더 자연스럽습니다.';
+  if(/^es/.test(lang)) return '※ 필리핀어 음성이 없어 스페인어 음성으로 발음합니다. 따갈로그는 스페인어와 모음·자음이 거의 같아 영어보다 훨씬 자연스럽습니다. (필리핀어 음성 설치 시 가장 정확)';
+  if(/^en/.test(lang)) return '※ 영어 음성이라 발음이 부정확할 수 있습니다. 목록에서 [스페인] 또는 [필] 음성을 골라 주세요.';
+  return '대체 음성으로 발음 중입니다.';
+}
+
+function populateVoices(){
+  if(!synth) return;
+  voices = synth.getVoices()||[];
+  const sel=document.getElementById('voiceSel'); if(!sel) return;
+  const ranked=rankedVoices();
+  sel.innerHTML = ranked.length ? ranked.map(v=>{
+    const tag=isNatural(v)?'⭐ ':'';
+    const fam=/^(fil|tl)/i.test(v.lang)?'[필]':/^es/i.test(v.lang)?'[스페인]':/^en/i.test(v.lang)?'[영어]':'[기타]';
+    return `<option value="${esc(v.voiceURI)}">${tag}${fam} ${esc(v.name||'음성')} (${esc(v.lang)})</option>`;
+  }).join('') : `<option value="">사용 가능한 음성 없음</option>`;
+  const cur=currentVoice();
+  if(cur) sel.value=cur.voiceURI;
+  const h=document.getElementById('voiceHint'); if(h) h.textContent=voiceHint(cur);
+}
+
+function speakNow(text){
+  if(!synth) return;
+  try{ synth.cancel(); }catch(e){}
+  if(synth.paused){ try{ synth.resume(); }catch(e){} }
+  const u=new SpeechSynthesisUtterance(String(text).replace(/[\/!?.]+/g,' ').trim());
+  const v=currentVoice();
+  if(v){ u.voice=v; u.lang=v.lang; } else { u.lang='fil-PH'; }
+  u.rate=rate; u.pitch=1; u.volume=1;
+  let started=false; u.onstart=()=>started=true;
+  u.onerror=(e)=>{ const err=(e&&e.error)||'';
+    if(err==='not-allowed') toast('브라우저가 음성을 차단했어요. 화면을 한 번 클릭한 뒤 다시 눌러보세요.');
+    else if(err&&err!=='interrupted'&&err!=='canceled') toast('음성 재생 오류: '+err); };
+  try{ synth.speak(u); }catch(e){ toast('음성 재생을 시작할 수 없어요: '+e.message); return; }
+  setTimeout(()=>{ if(!started && !synth.speaking){
+    toast((synth.getVoices()||[]).length
+      ? '소리가 안 들리면 음량·무음 모드를 확인하고, 파일을 브라우저에서 직접 열어 보세요.'
+      : '이 기기에 음성이 없어 소리가 나지 않아요. 시스템에 음성을 설치해 주세요.'); } },800);
+}
+
+function speak(text){
+  if(!synth){ toast('이 브라우저는 음성 합성을 지원하지 않습니다.'); return; }
+  if((synth.getVoices()||[]).length===0){   // Chrome returns [] on first interaction
+    let done=false;
+    const go=()=>{ if(done)return; done=true; populateVoices(); speakNow(text); };
+    synth.addEventListener && synth.addEventListener('voiceschanged', go, {once:true});
+    setTimeout(go,320);
+  } else speakNow(text);
+}
+
+/* voice settings: populate + wire controls */
+if(synth){
+  populateVoices();
+  synth.addEventListener && synth.addEventListener('voiceschanged', populateVoices);
+}
+(function wireVoiceUI(){
+  const sel=document.getElementById('voiceSel');
+  if(sel) sel.onchange=()=>{ selVoiceURI=sel.value; LS.set('tg_voice',selVoiceURI);
+    const h=document.getElementById('voiceHint'); if(h) h.textContent=voiceHint(currentVoice()); };
+  const rbtns=document.querySelectorAll('#voiceRate button');
+  rbtns.forEach(b=>{
+    if(parseFloat(b.dataset.rate)===rate) b.classList.add('on');
+    b.onclick=()=>{ rbtns.forEach(x=>x.classList.remove('on')); b.classList.add('on');
+      rate=parseFloat(b.dataset.rate); LS.set('tg_rate',rate); };
+  });
+  const tb=document.getElementById('voiceTest');
+  if(tb) tb.onclick=()=>speak('Magandang araw po. Kumusta kayo?');
+})();
+
+/* ============== ESCAPE ============== */
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+/* ============== LEARN ============== */
+let activeCat='all';
+const chipsEl=document.getElementById('chips');
+function renderChips(){
+  let html=`<button class="chip ${activeCat==='all'?'active':''}" data-c="all">전체</button>`;
+  DATA.forEach(c=>{
+    html+=`<button class="chip ${activeCat===c.id?'active':''}" data-c="${c.id}"><span>${c.icon}</span>${esc(c.name)}</button>`;
+  });
+  chipsEl.innerHTML=html;
+  chipsEl.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{activeCat=b.dataset.c;renderChips();renderLearn();});
+}
+function cardHTML(it){
+  return `<div class="pcard">
+    <button class="star ${isFav(it.key)?'on':''}" data-fav="${it.key}" title="즐겨찾기">${isFav(it.key)?'★':'☆'}</button>
+    <div class="tl latin">${esc(it.tl)}</div>
+    <div class="pron">[${esc(it.pron)}]</div>
+    <div class="ko">${esc(it.ko)}</div>
+    ${it.note?`<div class="note">💡 ${esc(it.note)}</div>`:''}
+    <div class="actions">
+      <button class="btn btn-listen" data-say="${esc(it.tl)}">🔊 듣기</button>
+    </div>
+  </div>`;
+}
+function wireCards(scope){
+  scope.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say));
+  scope.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>toggleFav(b.dataset.fav));
+}
+function renderLearn(){
+  const q=(document.getElementById('search').value||'').trim().toLowerCase();
+  const list=document.getElementById('learn-list');
+  let cats = activeCat==='all'?DATA:DATA.filter(c=>c.id===activeCat);
+  let html='', any=false;
+  cats.forEach(c=>{
+    let items=c.items;
+    if(q) items=items.filter(it=>(it.tl+it.ko+it.pron).toLowerCase().includes(q));
+    if(!items.length) return;
+    any=true;
+    html+=`<div class="cat-head"><h2>${c.icon} ${esc(c.name)}</h2><span class="count">${items.length}개</span></div>
+      <div class="grid">${items.map(it=>cardHTML({...it,key:c.id+'-'+c.items.indexOf(it)})).join('')}</div>`;
+  });
+  list.innerHTML = any?html:`<div class="empty">검색 결과가 없어요.<br>다른 단어로 찾아보세요.</div>`;
+  wireCards(list);
+}
+
+/* ============== FAVORITES ============== */
+function renderFav(){
+  const list=document.getElementById('fav-list');
+  const items=FLAT.filter(it=>favs.has(it.key));
+  document.getElementById('fav-count').textContent=`${items.length}개`;
+  if(!items.length){ list.innerHTML=`<div class="empty">아직 즐겨찾기가 없어요.<br>학습 화면에서 ☆ 를 눌러 추가하세요.</div>`; return; }
+  list.innerHTML=`<div class="grid">${items.map(it=>cardHTML(it)).join('')}</div>`;
+  wireCards(list);
+}
+
+/* ============== FLASHCARD ============== */
+let fcDeck=[], fcIdx=0;
+const fcSel=document.getElementById('fc-cat');
+function initFcSelect(){
+  fcSel.innerHTML=`<option value="all">전체 카드</option>`+DATA.map(c=>`<option value="${c.id}">${c.icon} ${esc(c.name)}</option>`).join('');
+  fcSel.onchange=buildDeck;
+}
+function buildDeck(){
+  fcDeck = fcSel.value==='all'?FLAT.slice():FLAT.filter(it=>it.catId===fcSel.value);
+  fcIdx=0; document.getElementById('flip').classList.remove('flipped'); showCard();
+}
+function showCard(){
+  if(!fcDeck.length) return;
+  const it=fcDeck[fcIdx];
+  document.getElementById('fc-tl').textContent=it.tl;
+  document.getElementById('fc-pron').textContent='['+it.pron+']';
+  document.getElementById('fc-ko').textContent=it.ko;
+  document.getElementById('fc-pron2').textContent=it.tl+' ['+it.pron+']';
+  document.getElementById('fc-prog').textContent=(fcIdx+1)+' / '+fcDeck.length;
+}
+document.getElementById('flip').onclick=function(){this.classList.toggle('flipped');};
+document.getElementById('fc-next').onclick=()=>{fcIdx=(fcIdx+1)%fcDeck.length;document.getElementById('flip').classList.remove('flipped');showCard();};
+document.getElementById('fc-prev').onclick=()=>{fcIdx=(fcIdx-1+fcDeck.length)%fcDeck.length;document.getElementById('flip').classList.remove('flipped');showCard();};
+document.getElementById('fc-listen').onclick=(e)=>{e.stopPropagation();speak(fcDeck[fcIdx].tl);};
+
+/* ============== QUIZ ============== */
+let qPool=[], qIdx=0, qScore=0, qTotal=10;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startQuiz(){
+  qPool=shuffle(FLAT).slice(0,qTotal); qIdx=0; qScore=0;
+  document.getElementById('quiz-end').classList.add('hide');
+  document.getElementById('quiz-play').classList.remove('hide');
+  showQuestion();
+}
+function showQuestion(){
+  const it=qPool[qIdx];
+  document.getElementById('q-count').textContent=`문제 ${qIdx+1} / ${qTotal}`;
+  document.getElementById('q-score').textContent=`점수 ${qScore}`;
+  document.getElementById('q-bar').style.width=(qIdx/qTotal*100)+'%';
+  document.getElementById('q-word').textContent=it.tl;
+  document.getElementById('q-pron').textContent='['+it.pron+']';
+  // build 4 options (1 correct + 3 distractors)
+  const wrong=shuffle(FLAT.filter(x=>x.key!==it.key && x.ko!==it.ko)).slice(0,3);
+  const opts=shuffle([it,...wrong]);
+  const box=document.getElementById('q-opts'); box.innerHTML='';
+  opts.forEach(o=>{
+    const b=document.createElement('button'); b.className='opt'; b.textContent=o.ko;
+    b.onclick=()=>answer(b,o.key===it.key,it.key,box);
+    box.appendChild(b);
+  });
+}
+function answer(btn,correct,correctKey,box){
+  [...box.children].forEach(b=>b.disabled=true);
+  if(correct){ btn.classList.add('correct'); qScore++; speak(qPool[qIdx].tl); }
+  else{
+    btn.classList.add('wrong');
+    const it=qPool[qIdx];
+    [...box.children].forEach(b=>{ if(b.textContent===it.ko) b.classList.add('correct'); });
+  }
+  document.getElementById('q-score').textContent=`점수 ${qScore}`;
+  setTimeout(()=>{ qIdx++; if(qIdx<qTotal) showQuestion(); else endQuiz(); }, 1100);
+}
+function endQuiz(){
+  document.getElementById('q-bar').style.width='100%';
+  document.getElementById('quiz-play').classList.add('hide');
+  document.getElementById('quiz-end').classList.remove('hide');
+  document.getElementById('q-final').textContent=`${qScore} / ${qTotal}`;
+  const pct=qScore/qTotal;
+  document.getElementById('q-msg').textContent =
+    pct===1?'완벽해요! Galing! (대단해요!) 🌟':
+    pct>=.7?'아주 잘했어요! Magaling! 👏':
+    pct>=.4?'좋아요, 조금만 더 연습해요 💪':'학습 탭에서 더 익혀볼까요? 📚';
+}
+document.getElementById('q-restart').onclick=startQuiz;
+
+/* ============== TABS ============== */
+const sections={learn:'learn',flash:'flash',quiz:'quiz',fav:'fav'};
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  Object.values(sections).forEach(id=>document.getElementById(id).classList.add('hide'));
+  const tab=t.dataset.tab;
+  document.getElementById(sections[tab]).classList.remove('hide');
+  if(tab==='flash' && !fcDeck.length) buildDeck();
+  if(tab==='quiz') startQuiz();
+  if(tab==='fav') renderFav();
+});
+
+/* ============== SEARCH ============== */
+document.getElementById('search').addEventListener('input',()=>{
+  // searching jumps focus to learn tab results
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelector('[data-tab="learn"]').classList.add('active');
+  Object.values(sections).forEach(id=>document.getElementById(id).classList.add('hide'));
+  document.getElementById('learn').classList.remove('hide');
+  renderLearn();
+});
+
+/* ============== INIT ============== */
+renderChips(); renderLearn(); initFcSelect();
+</script>
+</body>
+</html>
